@@ -234,3 +234,21 @@ test_that("symbolic integration preserves pre-specified parameter values (Issue 
   A_argument <- formals(F)$A
   expect_equal(A_argument, area)
 })
+
+test_that("antiD() does not treat pi as an unbound argument (Issue 25)", {
+  f_sym <- antiD(pi * x^2 ~ x)
+  expect_false("pi" %in% names(formals(f_sym)))
+  expect_equal(f_sym(1), pi / 3, tolerance = 1e-5)
+
+  f_num <- antiD(pi * x^2 ~ x, force.numeric = TRUE)
+  expect_false("pi" %in% names(formals(f_num)))
+  expect_equal(f_num(1), pi / 3, tolerance = 1e-5)
+
+  f_fallback <- antiD(pi * sin(cos(x)) ~ x)
+  expect_false("pi" %in% names(formals(f_fallback)))
+  expect_equal(f_fallback(1), pi * antiD(sin(cos(x)) ~ x)(1), tolerance = 1e-5)
+
+  f_wrt_pi <- antiD(x * pi ~ pi, force.numeric = TRUE)
+  expect_true("pi" %in% names(formals(f_wrt_pi)))
+  expect_equal(f_wrt_pi(pi = 2, x = 3), 6, tolerance = 1e-5)
+})

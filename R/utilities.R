@@ -21,7 +21,8 @@ infer_RHS <- function(ex) {
 #' 
 #' @rdname infer_RHS
 formals_from_expr <- function(ex, others=character(0)) {
-  names <- sort_args_by_convention( c(all.vars(ex), others))
+  names <- sort_args_by_convention(c(setdiff(all.vars(ex), "pi"), others))
+  if (length(names) == 0) return(alist())
   command <- paste0("alist(", 
                     paste0(names, "=", collapse=", "),
                     ")")
