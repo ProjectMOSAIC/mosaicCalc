@@ -168,7 +168,7 @@ evalF <- function(fun, ...) {
 }
 
 makeNumericalAntiD <- function(tilde, wrt, lower.bound, .tol, ...) {
-  new_fun_formals <- formals_from_expr(tilde[[2]])
+  new_fun_formals <- formals_from_expr(tilde[[2]], others = wrt)
   # new_fun_formals[[wrt]] <- NULL # keep
   dots <- list(...)
   for (nm in names(dots)) new_fun_formals[[nm]] = dots[[nm]]
